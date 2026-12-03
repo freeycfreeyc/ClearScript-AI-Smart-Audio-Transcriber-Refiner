@@ -51,7 +51,8 @@ Mac: brew install ffmpeg
 3. 설치 및 실행 (Installation)
 Bash
 # Clone the repository
-git clone https://github.com/freeycfreeyc/ClearScript-AI.git
+git clone https://github.com/freeycfreeyc/ClearScript-AI-Smart-Audio-Transcriber-Refiner.git
+cd ClearScript-AI-Smart-Audio-Transcriber-Refiner
 
 # Install dependencies
 pip install -r requirements.txt
