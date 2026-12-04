@@ -1,67 +1,86 @@
-# 🎙️ ClearScript AI: Smart Audio Transcriber & Refiner
-ClearScript AI is a powerful desktop application that transforms raw audio into polished, professional text. By combining OpenAI Whisper's local speech-to-text capabilities with Google Gemini's advanced linguistic intelligence, it automates the process of transcribing and refining lectures, meetings, and interviews.
+# ClearScript AI
 
-ClearScript AI는 가공되지 않은 음성 파일을 깨끗하고 전문적인 텍스트로 변환해 주는 스마트 전사 및 정제 도구입니다. OpenAI Whisper를 통한 고성능 로컬 음성 인식과 Google Gemini의 문맥 파악 능력을 결합하여, 단순히 받아쓰는 것을 넘어 문맥에 맞게 다듬어진 완벽한 스크립트를 제공합니다.
+**Local speech-to-text with LLM context correction for lecture and seminar recordings.**
 
-# ✨ 주요 기능 (Key Features)
-Smart Transcription (Local): OpenAI Whisper (Small) 모델을 사용하여 클라우드 업로드 없이 로컬에서 안전하게 음성을 텍스트로 변환합니다.
+ClearScript AI is a desktop app that transcribes audio on your own machine with OpenAI Whisper. Google Gemini then corrects the transcript using keywords and context that you supply. Technical terms and proper nouns come out right, and the result is split into readable paragraphs.
 
-AI-Powered Refinement: Gemini 2.5 Flash API가 변환된 텍스트의 오탈자 교정, 문단 나누기, 적절한 구두점 삽입을 자동으로 수행합니다.
+> 강의·세미나 녹음을 로컬 Whisper로 받아 적고, 사용자가 입력한 키워드와 맥락을 참고해 Gemini가 전문 용어·고유 명사·문단을 교정하는 데스크톱 앱입니다.
 
-Context-Aware Processing: 사용자가 입력한 '핵심 키워드'나 '상황 설명'을 바탕으로 전문 용어나 고유 명사를 정확하게 교정합니다.
+## Why
 
-Modern Desktop Experience: CustomTkinter 기반의 다크 모드 UI와 파일 드래그 앤 드롭(Drag & Drop) 기능을 지원합니다.
+General-purpose speech recognition keeps getting domain vocabulary wrong in academic recordings. English technical terms spoken in a Korean lecture are a common case: *Auffusion* becomes “어퓨전” and *CLAP* becomes “클랩”. ClearScript adds a second, context-aware pass, so a few keywords from the user are enough to fix these errors across the whole transcript.
 
-GPU Accelerated: NVIDIA GPU(CUDA) 가속을 지원하여 대용량 파일도 빠르게 처리할 수 있습니다.
+| Whisper transcript | After context correction (keywords: `Auffusion, Cross-Attention, CLAP`) |
+|---|---|
+| 어퓨전의 크로스 어텐션과 클랩 점수를 비교했습니다 | **Auffusion**의 **Cross-Attention**과 **CLAP** 점수를 비교했습니다 |
 
-# 🇺🇸 English Introduction
-ClearScript AI goes beyond simple dictation. It bridges the gap between raw speech and readable content by leveraging a dual-AI pipeline.
+<sub>Illustrative example of the correction step.</sub>
 
-# ✨ Key Features
-Local STT Engine: Uses OpenAI Whisper (Small) to transcribe audio locally on your machine, ensuring privacy and cost-efficiency.
+## How it works
 
-Intelligent Correction: Sends transcribed text to Google Gemini API to fix typos, apply proper spacing, and improve overall readability.
+```mermaid
+flowchart LR
+    A["Audio file<br/>mp3 · m4a · wav"] --> B["Whisper small<br/>local, CUDA if available"]
+    B --> C["Raw transcript"]
+    C --> D["Gemini 2.5 Flash<br/>+ user context and keywords"]
+    D --> E["Corrected text<br/>terms · spacing · paragraphs"]
+    E --> F["Save as .txt"]
+```
 
-Direct Instruction: Users can provide 'context hints' or 'keywords' to guide the AI in handling specialized terminology or names.
+1. **Transcription (local).** Whisper `small` runs on your machine, so the audio file is never uploaded. The transcription language is set to Korean (`language="ko"`).
+2. **Context correction.** Only the transcript text is sent to Gemini 2.5 Flash, together with the context and keywords you entered. The prompt asks Gemini to fix proper nouns, typos, grammar and spacing, and to split the text into indented paragraphs. It also tells Gemini not to add headings, greetings or commentary.
+3. **Output.** The corrected text streams into the app as it is generated. You can then save it as a `.txt` file.
 
-User-Friendly GUI: Features a sleek dark-mode interface built with CustomTkinter and seamless file Drag & Drop support.
+## Features
 
-# 🛠️ 기술 스택 (Tech Stack)
-Language: Python 3.11
+- **Local speech recognition.** Audio stays on your computer, and NVIDIA GPUs (CUDA) are used when available.
+- **Keyword-guided correction.** Domain terms and names are fixed with a short list of keywords and an optional description of the recording.
+- **Desktop GUI.** Dark-mode interface built with CustomTkinter, with drag-and-drop file input (TkinterDnD2) and live progress logs.
+- **Standalone build.** Packaged with PyInstaller as a single Windows executable that bundles the Whisper engine and CUDA libraries.
 
-STT Engine: OpenAI Whisper (Local, Small Model)
+## Getting started
 
-Refinement Engine: Google Gemini 2.5 Flash API
+### Requirements
 
-GUI: CustomTkinter, TkinterDnD2
+- Python 3.11
+- [FFmpeg](https://ffmpeg.org/) on your `PATH`: `winget install ffmpeg` (Windows) or `brew install ffmpeg` (macOS)
+- A Google Gemini API key, free from [Google AI Studio](https://aistudio.google.com/)
+- Optional: an NVIDIA GPU with CUDA for faster transcription
 
-Build: PyInstaller (with GPU/CUDA support)
+### Install and run
 
-# 🚀 시작하기 (Getting Started)
-1. 필수 요구사항 (Prerequisites)
-이 프로그램은 음성 데이터 처리를 위해 FFmpeg가 반드시 필요합니다.
-
-Windows: winget install ffmpeg
-
-Mac: brew install ffmpeg
-
-2. API 키 설정 (API Key)
-문맥 교정 기능을 위해 Google Gemini API 키가 필요합니다. Google AI Studio에서 무료로 발급받을 수 있습니다.
-
-3. 설치 및 실행 (Installation)
-Bash
-# Clone the repository
+```bash
 git clone https://github.com/freeycfreeyc/ClearScript-AI-Smart-Audio-Transcriber-Refiner.git
 cd ClearScript-AI-Smart-Audio-Transcriber-Refiner
 
-# Install dependencies
 pip install -r requirements.txt
-
-# Run the app
 python app.py
-📦 배포 (Distribution)
-NVIDIA GPU 가속을 지원하는 단일 실행 파일(.exe) 버전입니다. 별도의 파이썬 설치 없이 즉시 사용할 수 있습니다.
+```
 
-👉 최신 버전 다운로드 (Google Drive)
+### Usage
 
-참고: AI 엔진 및 GPU 라이브러리 포함으로 인해 용량이 약 2.7GB입니다.
+1. Paste your Gemini API key into the key field. It is kept in memory for the session and is not written to disk.
+2. Drag an audio file onto the window, or click to choose one.
+3. Optionally describe the recording, such as "AI seminar on text-to-audio models", and list key terms.
+4. Click start. The Whisper log appears first, followed by the corrected text as it streams in.
+5. Click **다운로드** to save the result as a `.txt` file.
+
+### Windows build
+
+A single-file Windows executable with GPU support is available. It is about 2.7 GB because it bundles the AI engine and CUDA libraries, and it needs no Python installation.
+
+[Download (Google Drive)](https://drive.google.com/file/d/1n2WWV_7UvMRO-EtfzS-A1UyY9unB66Y-/view?usp=drive_link)
+
+## Tech stack
+
+| Part | Tool |
+|---|---|
+| Language | Python 3.11 |
+| Speech recognition | OpenAI Whisper (`small`, local) |
+| Context correction | Google Gemini 2.5 Flash API |
+| GUI | CustomTkinter, TkinterDnD2 |
+| Packaging | PyInstaller (with CUDA) |
+
+## Project
+
+Personal project, April 2026. Designed, built and packaged by [Wonseok Kim](https://github.com/freeycfreeyc), School of Artificial Intelligence, Chonnam National University.
