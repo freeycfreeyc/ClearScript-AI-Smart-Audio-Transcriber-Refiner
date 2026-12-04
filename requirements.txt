@@ -1,0 +1,6 @@
+# Python 3.11. FFmpeg must also be installed and on PATH.
+# For GPU transcription, install the CUDA build of PyTorch first (https://pytorch.org/get-started/locally/).
+openai-whisper
+google-generativeai
+customtkinter
+tkinterdnd2
